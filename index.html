@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberTech AI Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #7209b7;
+            --success: #4cc9f0;
+            --dark: #2b2d42;
+            --light: #f8f9fa;
+            --gray: #e9ecef;
+            --text-dark: #212529;
+            --text-light: #f8f9fa;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            --gradient: linear-gradient(135deg, var(--primary), var(--accent));
+        }
+
+        .dark-mode {
+            --primary: #4895ef;
+            --secondary: #560bad;
+            --accent: #b5179e;
+            --success: #4cc9f0;
+            --dark: #121212;
+            --light: #1e1e1e;
+            --gray: #2d2d2d;
+            --text-dark: #e9ecef;
+            --text-light: #f8f9fa;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        * {
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        body {
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            background-color: var(--light);
+            margin: 0;
+            padding: 0;
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(67, 97, 238, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(114, 9, 183, 0.05) 0%, transparent 20%);
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin: 20px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            background-color: var(--light);
+        }
+        
+        header {
+            background: var(--gradient);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .tagline {
+            margin-top: 5px;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+        
+        .theme-toggle {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            background-color: var(--gray);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .action-button {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: transform 0.2s;
+        }
+        
+        .action-button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .links {
+            display: none;
+            padding: 15px;
+            background-color: var(--gray);
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .links a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+            text-decoration: none;
+            margin-bottom: 12px;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+        }
+        
+        .links a:hover {
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+        
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background-color: var(--light);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            padding: 12px 18px;
+            border-radius: 18px;
+            max-width: 80%;
+            word-wrap: break-word;
+            animation: messageAppear 0.3s ease;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+        
+        .user-message {
+            background-color: var(--primary);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .bot-message {
+            background-color: var(--gray);
+            color: var(--text-dark);
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .message-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .input-area {
+            display: flex;
+            padding: 15px;
+            background-color: var(--gray);
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        #user-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 25px;
+            outline: none;
+            font-size: 16px;
+            background-color: var(--light);
+            color: var(--text-dark);
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        #send-button {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 0 25px;
+            margin-left: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        
+        #send-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 12px 18px;
+            background-color: var(--gray);
+            border-radius: 18px;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+            width: fit-content;
+            box-shadow: var(--shadow);
+        }
+        
+        .typing-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            margin-right: 4px;
+            animation: typingAnimation 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(1) {
+            animation-delay: 0s;
+        }
+        
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+            margin-right: 0;
+        }
+        
+        .message-time {
+            font-size: 10px;
+            opacity: 0.7;
+            margin-top: 5px;
+            text-align: right;
+        }
+        
+        @keyframes typingAnimation {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-5px);
+            }
+        }
+        
+        @keyframes messageAppear {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        /* Link styling within messages */
+        .message a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .message a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Scrollbar styling */
+        .chat-history::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .chat-history::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .chat-history::-webkit-scrollbar-thumb {
+            background-color: rgba(67, 97, 238, 0.3);
+            border-radius: 3px;
+        }
+        
+        .chat-history::-webkit-scrollbar-thumb:hover {
+            background-color: var(--primary);
+        }
+        
+        /* Responsive design */
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .chat-container {
+                height: 500px;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .theme-toggle {
+                position: relative;
+                right: 0;
+                top: 0;
+                margin-top: 10px;
+            }
+            
+            #send-button {
+                padding: 0 20px;
+            }
+            
+            #send-button span {
+                display: none;
+            }
+        }
+    </style>
+</head
+<body>
+    <div class="container">
+        <header>
+            <h1>E-Library AI Assistant</h1>
+            <p class="tagline">This is an AI created to assist you in your Studies</p>
+        </header>
+        
+        <div class="chat-container">
+            <div class="action-buttons">
+                <button class="action-button" id="clear-history">Clear History</button>
+                <button class="action-button" id="show-links">CyberTech Links</button>
+            </div>
+            
+            <div class="links" id="links-section">
+                <a href="https://github.com/TechTitan372" target="_blank">GitHub Profile</a>
+                <a href="https://whatsapp.com/channel/0029Vb6IfOLKmCPNc5yiJQ3C" target="_blank">WhatsApp Channel</a>
+                <a href="https://techtitanjose.vercel.app/" target="_blank">TechTitan Website</a>
+                <a href="https://techtitanjose.vercel.app/" target="_blank">CyberCoder Website</a>
+            </div>
+            
+            <div class="chat-history" id="chat-history">
+                <div class="message bot-message">
+                    Hello! I'm an AI, created by CyberTech Studios. How can I assist you today?
+                </div>
+            </div>
+            
+            <div class="typing-indicator" id="typing-indicator">
+                <span class="typing-dot"></span>
+                <span class="typing-dot"></span>
+                <span class="typing-dot"></span>
+            </div>
+            
+            <div class="input-area">
+                <input type="text" id="user-input" placeholder="Ask me anything..." autocomplete="off">
+                <button id="send-button">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatHistory = document.getElementById('chat-history');
+            const userInput = document.getElementById('user-input');
+            const sendButton = document.getElementById('send-button');
+            const clearHistoryButton = document.getElementById('clear-history');
+            const showLinksButton = document.getElementById('show-links');
+            const linksSection = document.getElementById('links-section');
+            const typingIndicator = document.getElementById('typing-indicator');
+            
+            // Load chat history from localStorage
+            loadChatHistory();
+            
+            // Send message when button is clicked
+            sendButton.addEventListener('click', sendMessage);
+            
+            // Send message when Enter key is pressed
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            // Clear chat history
+            clearHistoryButton.addEventListener('click', function() {
+                if (confirm('Are you sure you want to clear the chat history?')) {
+                    chatHistory.innerHTML = '<div class="message bot-message">Hello! I\'m an AI, created by CyberTech Studios. How can I assist you today?</div>';
+                    localStorage.removeItem('AIChatHistory');
+                }
+            });
+            
+            // Toggle links section
+            showLinksButton.addEventListener('click', function() {
+                linksSection.style.display = linksSection.style.display === 'block' ? 'none' : 'block';
+            });
+            
+            function sendMessage() {
+                const message = userInput.value.trim();
+                if (message === '') return;
+                
+                // Add user message to chat
+                addMessage(message, 'user');
+                userInput.value = '';
+                
+                // Show typing indicator
+                typingIndicator.style.display = 'block';
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+                
+                // Process the message
+                processUserMessage(message);
+            }
+            
+            function addMessage(content, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(sender === 'user' ? 'user-message' : 'bot-message');
+                
+                // Convert URLs to clickable links
+                const withLinks = content.replace(
+                    /(https?:\/\/[^\s]+)/g, 
+                    '<a href="$1" target="_blank">$1</a>'
+                );
+                
+                messageDiv.innerHTML = withLinks;
+                chatHistory.appendChild(messageDiv);
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+            }
+            
+            async function processUserMessage(message) {
+                const lowerMessage = message.toLowerCase();
+                
+                // Special responses for cybertech-related questions
+                if (lowerMessage.includes('cybertech') || lowerMessage.includes('who created you') || lowerMessage.includes('who made you')) {
+                    addMessage("I was created by Nyasha and Jose! Here's how you can connect with them on:<br><br>" +
+                              "• <a href='https://github.com/Cyber20Tech05' target='_blank'>GitHub</a><br>" +
+                              "• <a href='https://whatsapp.com/channel/0029Vb6IfOLKmCPNc5yiJQ3C' target='_blank'>WhatsApp Channel</a><br>" +
+                              "• <a href='https://techtitanjose.vercel.app/' target='_blank'>Personal Website</a>", 'bot');
+                    typingIndicator.style.display = 'none';
+                    saveChatHistory();
+                } 
+                else if (lowerMessage.includes('github') || lowerMessage.includes('where to find') || lowerMessage.includes('how to contact')) {
+                    addMessage("You can find us on GitHub at: <a href='https://github.com/Cyber20Tech05' target='_blank'>https://github.com/Cyber20Tech05</a><br><br>" +
+                              "There you can see all the public repositories and projects created by CyberTech Studios.", 'bot');
+                    typingIndicator.style.display = 'none';
+                    saveChatHistory();
+                }
+                else if (lowerMessage.includes('whatsapp') || lowerMessage.includes('channel')) {
+                    addMessage("Join our WhatsApp channel for updates: <a href='https://whatsapp.com/channel/0029Vb6IfOLKmCPNc5yiJQ3C' target='_blank'>https://whatsapp.com/channel/0029Vb6IfOLKmCPNc5yiJQ3C</a>", 'bot');
+                    typingIndicator.style.display = 'none';
+                    saveChatHistory();
+                }
+                else if (lowerMessage.includes('website') || lowerMessage.includes('site')) {
+                    addMessage("Visit TechTitan's personal website: <a href='https://techtitanjose.vercel.app/' target='_blank'>https://techitanjose.vercel.app/</a>", 'bot');
+                    typingIndicator.style.display = 'none';
+                    saveChatHistory();
+                }
+                else {
+                    // For all other questions, use the Groq API
+                    try {
+                        const response = await fetchAIResponse(message);
+                        addMessage(response, 'bot');
+                    } catch (error) {
+                        addMessage("Sorry, I encountered an error processing your request. Please try again later.", 'bot');
+                    }
+                    typingIndicator.style.display = 'none';
+                    saveChatHistory();
+                }
+            }
+            
+            async function fetchAIResponse(message) {
+                const apiUrl = 'https://api.groq.com/openai/v1/chat/completions';
+                const apiKey = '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';
+                
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+                        "messages": [{
+                            "role": "system",
+                            "content": "You are CyberTech's AI, an assistant created by TechTitan X Cyber Coder. When appropriate, mention that you were created by CyberTech Studio and share relevant links: GitHub (https://github.com/Cyber20Tech05), WhatsApp Channel (https://whatsapp.com/channel/0029Vb6IfOLKmCPNc5yiJQ3C), and Website (https://techtitanjose.vercel.app/)."
+                        }, {
+                            "role": "user",
+                            "content": message
+                        }]
+                    })
+                });
+                
+                const data = await response.json();
+                return data.choices[0].message.content;
+            }
+            
+            function saveChatHistory() {
+                const messages = chatHistory.querySelectorAll('.message');
+                const history = [];
+                
+                messages.forEach(message => {
+                    history.push({
+                        content: message.innerHTML, // Save HTML to preserve links
+                        type: message.classList.contains('user-message') ? 'user' : 'bot'
+                    });
+                });
+                
+                localStorage.setItem('AIChatHistory', JSON.stringify(history));
+            }
+            
+            function loadChatHistory() {
+                const savedHistory = localStorage.getItem('AIChatHistory');
+                if (savedHistory) {
+                    const history = JSON.parse(savedHistory);
+                    chatHistory.innerHTML = '';
+                    
+                    history.forEach(msg => {
+                        const messageDiv = document.createElement('div');
+                        messageDiv.classList.add('message');
+                        messageDiv.classList.add(msg.type === 'user' ? 'user-message' : 'bot-message');
+                        messageDiv.innerHTML = msg.content;
+                        chatHistory.appendChild(messageDiv);
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+</html>
